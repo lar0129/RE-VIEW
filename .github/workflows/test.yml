@@ -1,0 +1,33 @@
+name: RE-VIEW tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - if: runner.os == 'macOS'
+        run: xcrun swiftc -typecheck lib/idle-macos.swift
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $sample = & .\lib\idle-windows.ps1 -Once
+          if ($sample -notmatch '^\d+,[01],[01]$') {throw 'Invalid presence status'}

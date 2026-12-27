@@ -29,7 +29,7 @@ test('模型只接收应用名或汇总，模型和 Webhook 用本机回环验�
   assert.deepEqual(await classify(env,['Reader']),{Reader:'学习'})
   const aiText=await analyze(env,stats,[])
   assert.equal(aiText,'测试建议')
-  assert.doesNotMatch(requests[1],/Chrome|DayScope|github|ActivityWatch|时间轴组件|个人知识库/)
+  assert.doesNotMatch(requests[1],/Chrome|RE:VIEW|github|ActivityWatch|时间轴组件|个人知识库/)
   const body=markdown({kind:'day',start:day,end:day,stats,cfg:defaults,history:[],aiText})
   assert.match(body,/测试建议/)
   assert.doesNotMatch(body,/github|ActivityWatch API|时间轴组件/)

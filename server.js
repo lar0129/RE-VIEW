@@ -5,6 +5,7 @@ import {join} from 'node:path'
 import {parseEnv} from 'node:util'
 import {activitySource,dayKey,intervals,range,settings,shift,summarize,validDay} from './lib/activity.js'
 import {demo} from './lib/demo.js'
+import {watchPresence} from './lib/presence.js'
 import {aggregate,analyze,classify,due,insights,integrations,kinds,markdown,pushReport} from './lib/reports.js'
 
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -29,9 +30,9 @@ let labels=read('labels.json',{})
 let status=read('status.json',{last:null,note:''})
 let busy=false
 const reportPattern=/^(demo-)?(day|week|month|year)-20\d\d-\d\d-\d\d\.md$/
-const files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/mark.svg':'mark.svg'}
+const files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/mark.svg':'mark.svg','/favicon.ico':'RE-VIEW.ico'}
 files['/snapshots.js']='snapshots.js'
-const mime={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'}
+const mime={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',ico:'image/x-icon'}
 const today=()=>dayKey()
 async function connect(sample) {
   if (sample) return {read:demo,buckets:[]}
@@ -88,7 +89,7 @@ async function generate(source,day,kind,sample,scheduled=false) {
   const body=markdown({kind,start,end,stats,history,cfg,aiText,demo:sample})
   write('reports/'+name,body)
   if (scheduled && !sample && cfg.push) {
-    const result=await pushReport(env,'DayScope '+kinds[kind]+' '+start,body)
+    const result=await pushReport(env,'RE:VIEW '+kinds[kind]+' '+start,body)
     if (!Object.keys(result).length) messages.push('未配置推送渠道')
     for (const [key,value] of Object.entries(result)) messages.push(key+' '+value)
   }
@@ -144,7 +145,7 @@ const server=http.createServer(async(request,response)=>{
       const file=files[pathname]
       return send(readFileSync(join(root,'web',file)),200,mime[file.split('.').at(-1)])
     }
-    if (request.headers['x-dayscope']!=='1') return fail('请求来源不正确',403)
+    if (request.headers['x-re-view']!=='1' && request.headers['x-dayscope']!=='1') return fail('请求来源不正确',403)
     const sample=searchParams.get('mode')==='demo'
     const day=searchParams.get('date')||today()
     if (!validDay(day)||day>today()) return fail('请选择有效日期')
@@ -193,7 +194,8 @@ const server=http.createServer(async(request,response)=>{
   } catch {fail('无法完成请求')}
 })
 server.listen(port,'127.0.0.1',()=>{
-  console.log('DayScope '+base)
+  console.log('RE:VIEW '+base)
+  if (process.env.DAYSCOPE_TEST!=='1') watchPresence(awPort)
   tick()
   setInterval(tick,60000).unref()
 })

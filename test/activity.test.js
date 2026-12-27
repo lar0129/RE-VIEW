@@ -44,7 +44,7 @@ test('网页只覆盖前台浏览器，过滤查询串和片段，保留白名�
   assert.equal(summarize(rows,defaults).appSwitches,1)
 })
 test('同项目换工具保持连续，社交打断，休息不算分心',()=>{
-  const {rows}=intervals([windowBucket(active(0,720,'Figma','DayScope'),active(720,900,'Code.exe','dayscope'),active(1620,80,'WeChat'),active(3000,300),active(4000,30,'Slack'))],day,defaults)
+  const {rows}=intervals([windowBucket(active(0,720,'Figma','RE:VIEW'),active(720,900,'Code.exe','dayscope'),active(1620,80,'WeChat'),active(3000,300),active(4000,30,'Slack'))],day,defaults)
   const stats=summarize(rows,defaults)
   assert.equal(stats.focus,1620)
   assert.equal(stats.interruptions,1)

@@ -38,7 +38,7 @@ async function capture(id) {
     canvas.getContext('2d').drawImage(video,0,0)
     const data=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84))
     if (!data || id!==session) return
-    const name='DayScope-'+new Date().toISOString().replaceAll(':','-')+'.jpg'
+    const name='RE-VIEW-'+new Date().toISOString().replaceAll(':','-')+'.jpg'
     const file=await folder.getFileHandle(name,{create:true})
     const handle=await file.createWritable()
     if (id!==session) return handle.abort()

@@ -42,7 +42,7 @@ async function api(path,body) {
   const url=new URL('/api/'+path,location.origin)
   url.searchParams.set('mode',mode.value)
   if (date.value) url.searchParams.set('date',date.value)
-  const response=await fetch(url,{method:body?'POST':'GET',headers:{'X-DayScope':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+  const response=await fetch(url,{method:body?'POST':'GET',headers:{'X-RE-View':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
   const data=await response.json()
   if (!response.ok) throw Error(data.error)
   return data
@@ -127,7 +127,7 @@ function overview() {
     <div class="grid"><section><div class="row"><h2>时间去向</h2><div class="tabs">${[['apps','应用'],['projects','项目'],['sites','网站'],['devices','设备']].map(([key,title],index)=>`<button class="${index?'':'selected'}" data-rank="${key}">${title}</button>`).join('')}</div></div><div id="ranking">${ranking(record,'apps')}</div></section>
     <section><div class="row"><h2>复盘速览</h2><span class="muted">本地分析</span></div>${notes.map((text,index)=>`<div class="note"><i>${icon(['eye','bolt','chart'][index])}</i><div><strong>${['客观记录','效率教练','成长观察'][index]}</strong><p>${esc(text)}</p></div></div>`).join('')}</section></div>
     <section><div class="row"><h2>近七天趋势</h2><span class="muted">深色为专注时长</span></div><div class="trend">${trend.map(item=>`<button data-day="${item.day}" title="活跃 ${fmt(item.total)} · 专注 ${fmt(item.focus)}"><b>${Math.round(item.focus/60)} 分</b><div style="height:${90*item.total/max}px"><i style="height:${item.focus/Math.max(1,item.total)*100}%"></i></div>${short(item.day)}</button>`).join('')}</div></section>
-    <details><summary>这些数字如何计算？</summary><p>同项目或同一类工作、学习、研究连续满 ${state.cfg.focusMin} 分钟计入专注，间隔超过 15 秒中断。窗口标题、应用、设备或前台标签变化计为切换，应用切换 ${record.appSwitches} 次。转入社交或娱乐的候选分心共 ${record.interruptions} 次，可能包含工作沟通。跨设备同时活跃时保留最近激活的窗口。</p></details>`
+    <details><summary>这些数字如何计算？</summary><p>连续 60 秒没有鼠标、键盘输入或明显画面变化时暂停计时。屏保和锁屏直接暂停。未安装检测组件的旧记录沿用 ActivityWatch 离开状态。同项目或同一类工作、学习、研究连续满 ${state.cfg.focusMin} 分钟计入专注，间隔超过 15 秒中断。窗口标题、应用、设备或前台标签变化计为切换，应用切换 ${record.appSwitches} 次。转入社交或娱乐的候选分心共 ${record.interruptions} 次，可能包含工作沟通。跨设备同时活跃时保留最近激活的窗口。</p></details>`
 }
 function rowsHtml() {
   const rows=content.record.rows.filter(row=>(!activeCat||row.category===activeCat)&&[row.title,row.app,row.url,row.search,row.project,row.device].join(' ').toLowerCase().includes(query.toLowerCase()))
@@ -155,7 +155,7 @@ function preferences() {
     <label>项目关键词<textarea rows="4" name="projects">${esc(cfg.projects)}</textarea></label>
     <label>分类规则<textarea rows="6" name="rules">${esc(cfg.rules)}</textarea></label>
     <p>每行按“名称 = 关键词,关键词”填写。按顺序匹配应用、标题、网址路径或搜索词。分类可用工作、学习、研究、社交、娱乐、其他。</p>
-    <label>排除关键词<textarea rows="2" name="exclude">${esc(cfg.exclude)}</textarea></label><p>排除仅影响 DayScope。原始记录请在 ActivityWatch 中管理。</p></section>
+    <label>排除关键词<textarea rows="2" name="exclude">${esc(cfg.exclude)}</textarea></label><p>排除仅影响 RE:VIEW。原始记录请在 ActivityWatch 中管理。</p></section>
     <section><h2>自动复盘</h2>${mode.value==='demo'?'<p>切换到本机数据后可以开启定时任务和外部服务。</p>':''}
     <label>每天生成时间<input required name="time" type="time" value="${cfg.time}"></label>
     ${toggle('auto','自动生成日报，周日、月末和年末追加相应总结')}

@@ -2,13 +2,13 @@ param([ValidateSet('Preview','Record','Enable','Disable','Login','Server','Stop'
 $ErrorActionPreference = 'Stop'
 $server = Join-Path $PSScriptRoot 'server.js'
 $watch = Join-Path $PSScriptRoot 'vendor\activitywatch\aw-qt.exe'
-$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'DayScope ActivityWatch.lnk'
+$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'RE-VIEW ActivityWatch.lnk'
 $base = 'http://127.0.0.1:47831'
 $psExe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 $shortcutArgs = '-NoProfile -WindowStyle Hidden -File "' + $PSCommandPath + '" -Action Login'
-function Test-DayScopeReady {
+function Test-REViewReady {
     try {
-        $state = Invoke-RestMethod -Uri "$base/api/state" -Headers @{'X-DayScope'='1'} -TimeoutSec 2
+        $state = Invoke-RestMethod -Uri "$base/api/state" -Headers @{'X-RE-View'='1'} -TimeoutSec 2
         return ($null -ne $state.cfg.focusMin)
     } catch { return $false }
 }
@@ -27,9 +27,10 @@ if ($Action -in 'Enable','Disable') {
     $shortcut.TargetPath = $psExe
     $shortcut.Arguments = $shortcutArgs
     $shortcut.WorkingDirectory = $PSScriptRoot
-    $shortcut.Description = 'Launch ActivityWatch and the local DayScope dashboard at login'
+    $shortcut.IconLocation = (Join-Path $PSScriptRoot 'web\RE-VIEW.ico') + ',0'
+    $shortcut.Description = 'Launch ActivityWatch and the local RE:VIEW dashboard at login'
     $shortcut.Save()
-    Write-Output 'Login launch enabled for ActivityWatch and DayScope. Use Disable-Login.cmd to remove it.'
+    Write-Output 'Login launch enabled for ActivityWatch and RE:VIEW. Use Disable-Login.cmd to remove it.'
     exit 0
 }
 if ($Action -eq 'Stop') {
@@ -51,16 +52,16 @@ if ($Action -in 'Login','Record') {
         Start-Process -FilePath $watch -WorkingDirectory (Split-Path -Parent $watch) -WindowStyle Hidden
     }
 }
-if (-not (Test-DayScopeReady)) {
+if (-not (Test-REViewReady)) {
     $dataDir = Join-Path $PSScriptRoot 'data'
     New-Item -Path $dataDir -ItemType Directory -Force | Out-Null
     Start-Process -FilePath $node -ArgumentList ('"'+$server+'"') -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -RedirectStandardError (Join-Path $dataDir 'server.log')
     for ($attempt=0; $attempt -lt 10; $attempt++) {
         Start-Sleep -Milliseconds 300
-        if (Test-DayScopeReady) {break}
+        if (Test-REViewReady) {break}
     }
 }
-if (-not (Test-DayScopeReady)) {throw 'Could not start DayScope. See data\server.log.'}
+if (-not (Test-REViewReady)) {throw 'Could not start RE:VIEW. See data\server.log.'}
 if ($Action -in 'Preview','Record') {
     $mode = if ($Action -eq 'Preview') {'demo'} else {'live'}
     Start-Process -FilePath "$base/?mode=$mode"
