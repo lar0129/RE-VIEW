@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayScope · 个人时间复盘</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<script defer src="/snapshots.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="#overview"><img src="/mark.svg" width="33" height="33" alt="">DayScope</a>
+  <nav id="nav"><a href="#overview" data-icon="grid">概览</a><a href="#timeline" data-icon="lines">时间线</a><a href="#reports" data-icon="book">复盘报告</a></nav>
+  <div class="controls"><label id="source"><i></i><select aria-label="数据来源" id="mode"><option value="demo">模拟数据</option><option value="live">本机数据</option></select></label><a class="square" href="#settings" title="设置" aria-label="设置" data-icon="settings"></a></div>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <h1 id="title">今日概览</h1>
+    <div id="toolbar">
+      <div class="datebar"><button data-move="-1" aria-label="前一天" data-icon="left"></button><label><span id="calendar" data-icon="calendar"></span><span id="dateText"></span><input type="date" id="date" aria-label="选择日期"></label><button data-move="1" aria-label="后一天" data-icon="right"></button></div>
+      <button class="primary" id="generate" data-icon="spark">生成日报</button>
+    </div>
+  </div>
+  <div id="page" aria-live="polite"></div>
+  <section hidden id="snapshots">
+    <h2>定时截图</h2>
+    <div class="muted">仅建议共享单个窗口。截图可能包含敏感信息，不受关键词过滤。保存在你选择的本地文件夹中，不上传。保持标签页打开，每次最多两小时。</div>
+    <div class="actions">
+      <select aria-label="截图间隔"><option value="1">每 1 分钟</option><option value="5" selected>每 5 分钟</option><option value="10">每 10 分钟</option></select>
+      <button class="secondary" id="capture">选择共享窗口</button>
+      <button hidden class="primary" id="folder">选择文件夹并开始</button>
+      <button hidden class="secondary" id="stop">停止共享</button>
+    </div>
+    <p role="status"></p>
+  </section>
+  <button id="captureNotice" hidden>正在共享 · 点击停止</button>
+  <footer><span data-icon="lock">仅在本机访问</span><span id="foot"></span></footer>
+</main>
+<dialog id="reader"><div><strong id="file"></strong><button class="square" id="close" data-icon="close" aria-label="关闭"></button></div><article id="report"></article><a class="primary" id="download" data-icon="download">下载 Markdown</a></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
