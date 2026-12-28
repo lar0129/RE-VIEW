@@ -4,7 +4,16 @@
 
 ActivityWatch 记录前台活动，RE:VIEW 在本机分析并生成报告。Windows 安装目录为 `D:\Software\DayScope`。
 
-## 初次配置
+## Mac 安装
+
+1. 在 macOS 14 或更高版本安装 Node.js 22.14+ 和 ActivityWatch。可用 Homebrew 运行 `brew install node` 和 `brew install --cask activitywatch`。
+2. 从 [GitHub Actions](https://github.com/lar0129/RE-VIEW/actions/workflows/test.yml) 最近一次成功运行下载 `RE-VIEW-macOS-universal`，解压其中的 ZIP，将 `RE-VIEW.app` 拖入「应用程序」。支持 Apple Silicon 和 Intel，使用临时签名，未公证。
+3. 打开 RE-VIEW 即可启动 ActivityWatch 和[本机看板](http://127.0.0.1:47831/?mode=live)。首次使用可能需等待一两分钟。按需在「隐私与安全性」中允许 ActivityWatch 使用辅助功能以读取窗口标题。
+4. 点击菜单栏的 RV 时钟可重新打开或退出看板。退出看板后 ActivityWatch 会继续记录，可在它自己的菜单栏中退出。需要自启时将 RE-VIEW 加入登录项。
+
+应用版的设置、报告和密钥以 `~/Library/Application Support/RE-VIEW/` 为根目录，服务日志为该目录下的 `server.log`。从源码运行时用 `zsh RE-VIEW.command`，数据仍保存在项目目录。两种方式共用 47831 端口，请勿同时启动。开发者可运行 `bash macos/build.sh && bash macos/test.sh` 在 `dist/` 生成并验证安装包。
+
+## Windows 初次配置
 
 1. 双击桌面 **RE-VIEW**（等同于 `Start-Recording.cmd`），等待 1–2 分钟后查看[本机数据](http://127.0.0.1:47831/?mode=live)。只想看示例可运行 `Preview.cmd`。
 2. 要记录具体网页和搜索词，安装 [Chrome / Edge](https://chromewebstore.google.com/detail/nglaklhklhcoonedhgnpgddginnjdadi) 或 [Firefox 扩展](https://addons.mozilla.org/firefox/addon/aw-watcher-web/)。仅记录此后的活动，搜索词取自支持的结果页网址。
@@ -21,7 +30,7 @@ ActivityWatch 记录前台活动，RE:VIEW 在本机分析并生成报告。Wind
 
 连续 60 秒没有键鼠输入、屏幕也没有明显变化，RE:VIEW 从第 60 秒起停计。屏保或锁屏直接暂停。每约 2 秒检查一次，恢复操作或画面变化后继续。视频、动画也可能算作活动。屏幕只在内存里做低分辨率比较，不保存图像。原始窗口记录仍由 ActivityWatch 管理。
 
-Windows 自动启用。Mac 需要 Swift 命令行工具，画面变化检测还需要 macOS 14+ 和录屏授权，无录屏权限时只看输入和锁屏。旧记录和缺少检测组件的设备沿用 ActivityWatch 的离开状态。
+Windows 自动启用。Mac 应用已内置空闲检测程序，从源码运行时需要 Swift 命令行工具。画面变化检测还需要 macOS 14+ 和录屏授权，无录屏权限时只看输入和锁屏。旧记录和缺少检测组件的设备沿用 ActivityWatch 的离开状态。
 
 ## 数据在哪里
 
@@ -40,4 +49,4 @@ Windows 自动启用。Mac 需要 Swift 命令行工具，画面变化检测还�
 
 本地排除词只影响 RE:VIEW 分析。开启 AI 后会发送待分类应用名和统计汇总。推送正文含应用名和项目名。请勿把数据库、报告、密钥或截图提交到 Git。
 
-**Mac** 安装 Node.js 和 ActivityWatch 后，在项目目录运行 `zsh RE-VIEW.command`。需要自启时将 ActivityWatch 和赋予执行权限的脚本加入登录项。原始数据在 `~/Library/Application Support/activitywatch/`。两端按[官方同步指南](https://docs.activitywatch.net/en/latest/syncing.html) 配置 Syncthing 与 aw-sync，只在一台电脑开启推送。
+**Mac** 原始数据在 `~/Library/Application Support/activitywatch/`。两端按[官方同步指南](https://docs.activitywatch.net/en/latest/syncing.html) 配置 Syncthing 与 aw-sync，只在一台电脑开启推送。

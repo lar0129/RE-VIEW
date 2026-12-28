@@ -12,8 +12,9 @@ const root=fileURLToPath(new URL('.',import.meta.url))
 const port=Number(process.env.DAYSCOPE_PORT||47831)
 const awPort=Number(process.env.DAYSCOPE_AW_PORT||5600)
 const base='http://127.0.0.1:'+port
-const dir=join(root,process.env.DAYSCOPE_TEST==='1'?'cache/test-data':'data')
-const envFile=join(root,'.env')
+const home=process.env.RE_VIEW_HOME||root
+const dir=process.env.DAYSCOPE_TEST==='1'?join(root,'cache/test-data'):join(home,'data')
+const envFile=join(home,'.env')
 const env=process.env.DAYSCOPE_TEST==='1'||!existsSync(envFile)?{}:parseEnv(readFileSync(envFile,'utf8'))
 const services=integrations(env)
 mkdirSync(join(dir,'reports'),{recursive:true,mode:0o700})
@@ -193,6 +194,11 @@ const server=http.createServer(async(request,response)=>{
     fail('没有此资源',404)
   } catch {fail('无法完成请求')}
 })
+// The app holds the write end of this pipe until it exits, even on a force quit.
+if (process.env.RE_VIEW_APP==='1') {
+  process.stdin.once('end',()=>process.exit(0))
+  process.stdin.resume()
+}
 server.listen(port,'127.0.0.1',()=>{
   console.log('RE:VIEW '+base)
   if (process.env.DAYSCOPE_TEST!=='1') watchPresence(awPort)
